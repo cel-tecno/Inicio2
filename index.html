@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cel Tecno Store</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📱</text></svg>">
+
+  <style>
+    :root{
+      --bg:#0b0b0b; --panel:#121212; --panel2:#0f0f0f;
+      --border:#2b2b2b; --text:#ffffff; --muted:rgba(255,255,255,.75);
+      --btn:#ffffff; --btnText:#111111;
+      --accent:#25D366;
+      --overlay:rgba(0,0,0,.6);
+    }
+    body[data-theme="light"]{
+      --bg:#f5f5f5; --panel:#ffffff; --panel2:#f0f0f0;
+      --border:#d8d8d8; --text:#111111; --muted:rgba(0,0,0,.65);
+      --btn:#111111; --btnText:#ffffff;
+      --accent:#25D366;
+      --overlay:rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+    html, body { background: var(--bg); }
+    body{margin:16px;font-family:system-ui;background:var(--bg);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    * { -webkit-tap-highlight-color: transparent; }
+    .grid, .modal, .card { backface-visibility: hidden; transform: translateZ(0); }
+    .overlay{will-change:opacity}
+    @media (prefers-reduced-motion: reduce){
+      * { transition: none !important; animation: none !important; }
+    }
+
+    .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:10px;align-items:center}
+    .brand h1{margin:0;font-size:20px}
+    .pill{border:1px solid var(--border);padding:6px 10px;border-radius:999px;font-size:12px;opacity:.9}
+
+    .search{flex:1;min-width:240px}
+    .search input{
+      width:100%; padding:10px 12px; border-radius:12px;
+      border:1px solid var(--border); background:var(--panel2); color:var(--text)
+    }
+
+    .cartbtn{
+      border:1px solid var(--border);
+      padding:10px 12px;
+      border-radius:12px;
+      white-space:nowrap;
+      background:transparent;
+      color:var(--text);
+      cursor:pointer;
+    }
+
+    .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .fbtn{
+      border:1px solid var(--border); background:transparent; color:var(--text);
+      padding:8px 10px; border-radius:999px; cursor:pointer; font-size:13px
+    }
+    .fbtn.active{background:rgba(127,127,127,.18)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+    .card{border:1px solid var(--border);border-radius:14px;padding:12px;background:var(--panel)}
+    .card img{width:100%;height:170px;object-fit:cover;border-radius:12px;border:1px solid rgba(127,127,127,.2)}
+    .row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:10px}
+    .card h3{margin:0;font-size:16px}
+    .muted{color:var(--muted);font-size:13px}
+    .price{font-weight:900;margin:8px 0 10px 0}
+
+    .btn{width:100%;padding:10px 12px;border-radius:12px;border:0;cursor:pointer;font-weight:900}
+    .btn-add{background:var(--btn);color:var(--btnText)}
+    .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .empty{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--panel);color:var(--muted)}
+
+    /* Overlay general (carrito + contacto) */
+    .overlay{
+      position:fixed;inset:0;background:var(--overlay);
+      display:none;align-items:center;justify-content:center;padding:16px;z-index:50;
+    }
+
+    /* Modal general (Contacto) */
+    .modal{width:min(900px,100%);background:var(--panel2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+    .mhead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(127,127,127,.2)}
+    .mhead h2{margin:0;font-size:16px}
+    .x{
+      background:transparent;color:var(--text);
+      border:1px solid var(--border);padding:8px 10px;border-radius:12px;cursor:pointer
+    }
+    .mbody{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;padding:14px}
+    @media(max-width:820px){.mbody{grid-template-columns:1fr}}
+
+    /* Carrito rows */
+    .cartrows{display:grid;gap:10px}
+    .crow{
+      display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;
+      border:1px solid rgba(127,127,127,.2);border-radius:14px;padding:12px;background:var(--panel)
+    }
+    .name{font-weight:900}
+    .qty{display:flex;gap:8px;align-items:center}
+    .qty button{
+      width:38px;padding:10px 0;border-radius:12px;
+      border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer
+    }
+    .sub{font-weight:900}
+
+    .box{border:1px solid rgba(127,127,127,.2);border-radius:14px;padding:12px;background:var(--panel)}
+    .lbl{display:block;margin-top:10px;color:var(--muted);font-size:13px}
+    .inp{
+      width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);
+      background:var(--panel2);color:var(--text)
+    }
+    textarea.inp{resize:vertical}
+    .buy{background:var(--accent);color:#0b0b0b}
+    .foot{
+      display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;
+      padding:10px 14px;border-top:1px solid rgba(127,127,127,.2);color:var(--muted);font-size:13px
+    }
+
+    /* ===== CARRITO: 2 columnas (pedido izquierda / checkout derecha) ===== */
+    .cartModal{
+      width:min(980px, 100%);
+      background:var(--panel2);
+      border:1px solid var(--border);
+      border-radius:16px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      max-height: min(92dvh, 880px);
+      max-height: min(92vh, 880px);
+    }
+    .cartHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px;
+      border-bottom:1px solid rgba(127,127,127,.2);
+    }
+    .cartHead h2{margin:0;font-size:18px}
+
+    .cartMain{
+      flex:1 1 auto;
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:12px;
+      padding:14px;
+      overflow:hidden;
+    }
+
+    .cartLeft{
+      overflow:auto;
+      -webkit-overflow-scrolling:touch;
+      padding-right:6px;
+    }
+
+    .cartRight{
+      overflow:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+
+    .cartCheckoutBox{
+      border:1px solid rgba(127,127,127,.2);
+      border-radius:14px;
+      background:var(--panel);
+      padding:12px;
+    }
+
+    .cartTotalRow{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+    }
+
+    .formGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .formGrid .span2{ grid-column: 1 / -1; }
+
+    /* Hacer la parte de inputs más “compacta” */
+    .cartCheckoutBox .lbl{ margin-top:0; font-size:12px; }
+    .cartCheckoutBox .inp{ padding:8px 10px; }
+
+    .btnRow{
+      display:grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .cartFootNote{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    /* Responsive: en móvil se apila bien */
+    @media(max-width:820px){
+      .overlay{ padding:10px; }
+      .cartMain{ grid-template-columns: 1fr; }
+      .cartLeft{ max-height: 45dvh; max-height: 45vh; }
+      .formGrid{ grid-template-columns: 1fr; }
+      .btnRow{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Cel Tecno Store</h1>
+    </div>
+
+    <div class="search">
+      <input id="search" placeholder="Buscar producto… (ej: funda, cargador, vidrio)" />
+    </div>
+
+    <button class="cartbtn" id="themeBtn" onclick="toggleTheme()" title="Cambiar tema">☀️</button>
+
+    <button class="cartbtn" onclick="openCart()">
+      🛒 Carrito: <b><span id="cartCount">0</span></b>
+    </button>
+
+    <button class="cartbtn" onclick="openContacto()">📞 Contacto</button>
+  </header>
+
+  <div class="filters" id="filters"></div>
+  <main class="grid" id="lista"></main>
+
+  <!-- MODAL CARRITO -->
+  <div class="overlay" id="overlay" onclick="closeCart()">
+    <div class="cartModal" onclick="event.stopPropagation()">
+      <div class="cartHead">
+        <h2>Tu carrito</h2>
+        <button class="x" onclick="closeCart()">Cerrar ✕</button>
+      </div>
+
+      <div class="cartMain">
+        <!-- IZQUIERDA: detalle del pedido -->
+        <div class="cartLeft">
+          <div class="cartrows" id="cartRows"></div>
+        </div>
+
+        <!-- DERECHA: checkout -->
+        <div class="cartRight">
+          <div class="cartCheckoutBox">
+            <div class="cartTotalRow">
+              <span><b>Total:</b></span>
+              <span>$<span id="total">0</span></span>
+            </div>
+
+            <div class="formGrid">
+              <div>
+                <label class="lbl">Nombre</label>
+                <input id="nombre" class="inp" placeholder="Tu nombre" />
+              </div>
+
+              <div>
+                <label class="lbl">Correo electrónico</label>
+                <input id="email" class="inp" type="email" placeholder="tu@email.com" />
+              </div>
+
+              <div class="span2">
+                <label class="lbl">Dirección</label>
+                <input id="direccion" class="inp" placeholder="Dirección / barrio / ciudad" />
+              </div>
+
+              <div class="span2">
+                <label class="lbl">Notas (opcional)</label>
+                <input id="notas" class="inp" placeholder="Ej: envío / retiro en local / color negro..." />
+              </div>
+            </div>
+
+            <div class="btnRow">
+              <button class="btn btn-ghost" onclick="vaciar()">Vaciar</button>
+              <button class="btn buy" onclick="comprarWhatsApp()">Comprar</button>
+            </div>
+
+            <div class="cartFootNote">
+              <span>El carrito queda guardado aunque cierres la página.</span>
+              <span>WhatsApp: 59897363782</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL CONTACTO -->
+  <div class="overlay" id="overlayContacto" onclick="closeContacto()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="mhead">
+        <h2>Contacto</h2>
+        <button class="x" onclick="closeContacto()">Cerrar ✕</button>
+      </div>
+
+      <div class="mbody">
+        <div class="box">
+          <p><b>Cel Tecno Store</b></p>
+          <p class="muted">Servicio técnico y venta de accesorios</p>
+
+          <p>📍 <b>Zona:</b> Pando, Canelones</p>
+          <p>📱 <b>WhatsApp:</b> 59897363782</p>
+
+          <button class="btn buy" onclick="window.open('https://wa.me/59897363782','_blank')">
+            Escribinos por WhatsApp
+          </button>
+        </div>
+
+        <div class="box">
+          <label class="lbl">Nombre</label>
+          <input class="inp" id="cNombre" placeholder="Tu nombre" />
+
+          <label class="lbl">Mensaje</label>
+          <textarea class="inp" id="cMensaje" rows="4" placeholder="Hola, quería consultar por..."></textarea>
+
+          <button class="btn btn-add" style="margin-top:12px" onclick="enviarContacto()">
+            Enviar mensaje
+          </button>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>Respondemos a la brevedad</span>
+        <span>Cel Tecno</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TU_NUMERO = "59897363782";
+
+  // Tema claro/oscuro
+  function applyTheme(t){
+    document.body.setAttribute("data-theme", t);
+    localStorage.setItem("theme", t);
+    const b = document.getElementById("themeBtn");
+    if(b) b.textContent = (t === "light") ? "🌙" : "☀️";
+  }
+  function toggleTheme(){
+    const current = document.body.getAttribute("data-theme") || "dark";
+    applyTheme(current === "dark" ? "light" : "dark");
+  }
+  applyTheme(localStorage.getItem("theme") || "dark");
+
+  // Catálogo (EDITÁ ACÁ)
+  const productos = [
+    {id: 1, nombre:"Auricular Bluetooth TWS Arcbuds Lite Negro QCY By Xiaomi", precio:1500, img:"img/producto1.png", cat:"Audio"},
+    {id: 2, nombre:"Vidrio Templado todos los equipos", precio:150, img:"img/producto2.jpg", cat:"Vidrios"},
+    {id: 3, nombre:"Cable todos los modelos", precio:180, img:"img/producto3.jpg", cat:"Cables"},
+    {id: 4, nombre:"Cargador BLOOX A+C 3A 20W Sin Cable (BL-TCA-C3)", precio:350, img:"img/producto4.jpg", cat:"Cargadores"},
+    {id: 5, nombre:"Case Transarente(todos los equipos.PONER EN NOTAS DEBAJO DEL PEDIDO EL MODELO DEL CELULAR)", precio:300, img:"img/producto5.jpg", cat:"Fundas"},
+    {id: 6, nombre:"Smartwatch XZZ-SW-02 Negro/Negro X-Lizzard", precio:1200, img:"img/producto6.jpg", cat:"Smartwatch"},
+    {id: 7, nombre:"Smartwatch mibro GS Active 1.3 400mAh Blanco by Xiaomi", precio:3000, img:"img/producto7.jpg", cat:"Smartwatch"},
+    {id: 8, nombre:"Parlante SW-2.1 350 15W Madera Genius", precio:3500, img:"img/producto8.jpg", cat:"parlantes"},
+    {id: 9, nombre:"Consola Sony Play Station PS5 Slim", precio:30000, img:"img/producto9.jpg", cat:"Gamer"},
+    {id: 10, nombre:"Combo Gamer XZZ-CO-02", precio:1500, img:"img/producto10.jpg", cat:"Gamer"},
+  ];
+
+  // Carrito
+  function getCarrito(){ return JSON.parse(localStorage.getItem("carrito") || "[]"); }
+  function setCarrito(c){
+    localStorage.setItem("carrito", JSON.stringify(c));
+    renderCount();
+    renderCart();
+  }
+  function renderCount(){
+    const c = getCarrito();
+    document.getElementById("cartCount").textContent = c.reduce((a,i)=>a+i.cant,0);
+  }
+  function agregar(id){
+    const c = getCarrito();
+    const p = productos.find(x=>x.id===id);
+    const it = c.find(x=>x.id===id);
+    if(it) it.cant += 1;
+    else c.push({id:p.id, nombre:p.nombre, precio:p.precio, cant:1});
+    setCarrito(c);
+  }
+  function sumar(id){
+    const c = getCarrito();
+    const it = c.find(x=>x.id===id);
+    if(it){ it.cant += 1; setCarrito(c); }
+  }
+  function restar(id){
+    const c = getCarrito();
+    const it = c.find(x=>x.id===id);
+    if(!it) return;
+    it.cant -= 1;
+    if(it.cant <= 0) c.splice(c.findIndex(x=>x.id===id), 1);
+    setCarrito(c);
+  }
+  function vaciar(){
+    localStorage.removeItem("carrito");
+    renderCount();
+    renderCart();
+  }
+
+  // Filtros + buscador
+  let categoriaActiva = "Todos";
+  function getCategorias(){
+    const set = new Set(productos.map(p=>p.cat));
+    return ["Todos", ...Array.from(set)];
+  }
+  function renderFiltros(){
+    const cont = document.getElementById("filters");
+    const cats = getCategorias();
+    cont.innerHTML = cats.map(c=>`
+      <button class="fbtn ${c===categoriaActiva?'active':''}" onclick="setCategoria('${c.replace(/'/g,"\\'")}')">${c}</button>
+    `).join("");
+  }
+  function setCategoria(cat){
+    categoriaActiva = cat;
+    renderFiltros();
+    aplicarFiltros();
+  }
+  function aplicarFiltros(){
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    let list = productos;
+
+    if(categoriaActiva !== "Todos") list = list.filter(p => p.cat === categoriaActiva);
+    if(q) list = list.filter(p => p.nombre.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q));
+
+    renderProductos(list);
+  }
+  document.getElementById("search").addEventListener("input", aplicarFiltros);
+
+  function renderProductos(list){
+    const cont = document.getElementById("lista");
+    if(!list.length){
+      cont.innerHTML = `<div class="empty">No se encontraron productos.</div>`;
+      return;
+    }
+    cont.innerHTML = list.map(p=>`
+      <div class="card">
+        <img src="${p.img}" alt="${p.nombre}" loading="lazy"
+          onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23222%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 font-size=%2230%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3ESin foto%3C/text%3E%3C/svg%3E';">
+        <div class="row">
+          <h3>${p.nombre}</h3>
+          <span class="pill">${p.cat}</span>
+        </div>
+        <div class="price">$${p.precio}</div>
+        <button class="btn btn-add" onclick="agregar(${p.id})">Agregar al carrito</button>
+      </div>
+    `).join("");
+  }
+
+  // Modal carrito
+  function openCart(){
+    document.getElementById("overlay").style.display = "flex";
+    document.body.style.overflow = "hidden";
+    renderCart();
+  }
+  function closeCart(){
+    document.getElementById("overlay").style.display = "none";
+    document.body.style.overflow = "";
+  }
+
+  function renderCart(){
+    const c = getCarrito();
+    const rows = document.getElementById("cartRows");
+    const totalEl = document.getElementById("total");
+
+    if(!c.length){
+      rows.innerHTML = `<div class="crow"><div class="muted">Tu carrito está vacío.</div></div>`;
+      totalEl.textContent = "0";
+      return;
+    }
+
+    let total = 0;
+    rows.innerHTML = c.map(i=>{
+      const sub = i.precio * i.cant;
+      total += sub;
+      return `
+        <div class="crow">
+          <div>
+            <div class="name">${i.nombre}</div>
+            <div class="muted">$${i.precio} c/u</div>
+          </div>
+          <div class="qty">
+            <button onclick="restar(${i.id})">-</button>
+            <span><b>${i.cant}</b></span>
+            <button onclick="sumar(${i.id})">+</button>
+          </div>
+          <div class="sub">$${sub}</div>
+        </div>
+      `;
+    }).join("");
+
+    totalEl.textContent = total;
+  }
+
+  // Comprar por WhatsApp (robusto)
+  function comprarWhatsApp(){
+    const c = getCarrito();
+    if(!c.length){ alert("Tu carrito está vacío"); return; }
+
+    const nombre = (document.getElementById("nombre")?.value || "").trim();
+    const direccion = (document.getElementById("direccion")?.value || "").trim();
+    const email = (document.getElementById("email")?.value || "").trim();
+    const notas = (document.getElementById("notas")?.value || "").trim();
+
+    let total = 0;
+    const lines = ["Hola! Quiero hacer este pedido:", ""];
+
+    c.forEach(i=>{
+      const sub = i.precio * i.cant;
+      total += sub;
+      lines.push(`• ${i.nombre} x${i.cant} = $${sub}`);
+    });
+
+    lines.push("", `Total: $${total}`);
+    if(nombre) lines.push(`Nombre: ${nombre}`);
+    if(direccion) lines.push(`Dirección: ${direccion}`);
+    if(email) lines.push(`Email: ${email}`);
+    if(notas) lines.push(`Notas: ${notas}`);
+
+    window.open(`https://wa.me/${TU_NUMERO}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+  }
+
+  // Contacto
+  function openContacto(){ document.getElementById("overlayContacto").style.display = "flex"; }
+  function closeContacto(){ document.getElementById("overlayContacto").style.display = "none"; }
+
+  function enviarContacto(){
+    const nombre = document.getElementById("cNombre").value.trim();
+    const msg = document.getElementById("cMensaje").value.trim();
+
+    if(!msg){ alert("Escribí un mensaje"); return; }
+
+    const texto = [
+      "Hola! Consulta desde la web:",
+      "",
+      nombre ? `Nombre: ${nombre}` : null,
+      `Mensaje: ${msg}`
+    ].filter(Boolean).join("\n");
+
+    window.open(`https://wa.me/${TU_NUMERO}?text=${encodeURIComponent(texto)}`, "_blank");
+  }
+
+  // INIT
+  renderFiltros();
+  renderProductos(productos);
+  renderCount();
+</script>
+</body>
+</html>
